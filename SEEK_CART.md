@@ -57,8 +57,9 @@ Env knobs: `DETECT=0` skips the detector · `SRC=<url>` head-cam feed · `stando
 (m) · `real_height:=0.90` cart height for monocular ranging · `max_vx:=0.15` speed cap.
 
 ## Real-robot bring-up — SAFETY (same FSM as seek-barcode)
-Launching does **NOT** move the robot — it comes up **IDLE** and waits. `booster_bridge` is the safety
-authority (the SDK does no limit checking).
+Launching does **not** make the robot walk — it comes up **IDLE** and waits. The head can move.
+`booster_bridge` is the safety authority (the SDK does no limit checking). Read the
+[known safety gaps](README.md#known-safety-gaps) first.
 ```
 IDLE --/start_walking--> PREPARING --(2 s)--> WALKING --/cmd_vel--> walk
 any  --/estop--> ESTOP  (Move 0 + kPrepare — stops & STANDS, balancing; NEVER limp)

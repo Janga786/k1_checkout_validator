@@ -55,14 +55,15 @@ python 3.10 and torch is not. The SDK binding is `cpython-310`, so it *does* sha
 ./run_seek_barcode.sh net:=<iface> use_scan:=true slam:=true rviz:=true
 ```
 
-`SRC=<url>` overrides the head-cam feed for the detector (default `http://192.168.10.102:8080/frame.jpg`);
+`SRC=<url>` overrides the head-cam feed for the detector (default `http://<robot-ip>:8080/frame.jpg`);
 `DETECT=0` skips auto-starting it.
 
 ## Real-robot bring-up — SAFETY
 
 The Booster SDK does **no** reachability/limit checking; `booster_bridge` is the safety
-authority and runs an explicit mode state machine. **Launching the stack does NOT move the
-robot** — on the real robot it comes up `IDLE` and waits for you.
+authority and runs an explicit mode state machine. **Launching the stack does not make the
+robot walk** — on the real robot it comes up `IDLE` and waits for you. The head can move. Read
+the [known safety gaps](../../README.md#known-safety-gaps) first.
 
 ```
 IDLE --/start_walking--> PREPARING --(2 s settle)--> WALKING --/cmd_vel--> walk
@@ -71,10 +72,10 @@ any --/estop--> ESTOP   (Move 0 + kPrepare -- stops & STANDS, balancing; NEVER l
 any --/damp---> DAMPED  (Move 0 + kDamping = LIMP/sag -- ONLY when held/hoisted)
 ```
 
-**Stops never drop the robot.** `kDamping` makes a biped go limp and fall, so it is **not** the
+**Stops are meant to keep the robot standing.** `kDamping` makes a biped go limp and fall, so it is **not** the
 emergency stop. `/estop` halts the gait (the controller balances in place) and settles to the
 `kPrepare` standing stance — upright. `kDamping` is reachable only via the explicit `/damp`, for
-a robot already held/hoisted. Shutdown also leaves it standing in `kPrepare`, never limp.
+a robot already held/hoisted. Shutdown asks for `kPrepare` too, but Ctrl-C can interrupt it.
 
 1. **Clear, flat, obstacle-free space**, + a person on the stop. In the default mode there is
    no depth, so it walks **blind** (see "Range / depth").
@@ -97,7 +98,7 @@ a robot already held/hoisted. Shutdown also leaves it standing in `kPrepare`, ne
 5. **Geofence:** auto `/soft_stop` after `max_travel` (default 5 m) from the start pose — a
    runaway / bad-localization guard. `-p max_travel:=…` (0 disables).
 6. **Watchdog:** zeroes velocity if `/cmd_vel` is stale > 0.5 s. **Head limits:** pitch
-   [-0.40, 1.00], |yaw| ≤ 0.95 rad. **Monitor:** `ros2 topic echo /booster_state` (latched).
+   [-0.30, 0.80], |yaw| ≤ 0.90 rad. **Monitor:** `ros2 topic echo /booster_state` (latched).
 
 First bring-up, in order — **do not skip the sign check:**
 (a) `dry_run:=true fake_target:=true rviz:=true` — watch it walk to a virtual barcode, no robot.
