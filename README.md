@@ -12,6 +12,12 @@ to walk and sends speed commands through the Booster SDK.
 (`booster_bridge`), the launch files and scripts, and the offline tests. Fort Lewis
 College, summer 2026 (advisor: Dr. Yiyan Li).
 
+<p align="center">
+<img src="docs/media/k1_robot.jpg" width="38%" alt="A small black and silver humanoid robot in a hallway, facing a volleyball on the floor">
+</p>
+
+*The robot, a Booster K1. The photo is not from a cart run.*
+
 ## What ran on the real robot
 
 - **Worked on the robot:** the approach, the stop about 1 m from the cart, the orbit
