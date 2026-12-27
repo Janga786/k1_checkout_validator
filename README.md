@@ -135,6 +135,7 @@ bridge yet.
 
 - The reactive path has no obstacle avoidance.
 - The orbit has no end. It circles until a person stops it.
+- The speed in `/odom` is the commanded speed, not a measured one. The tracker uses only the position.
 - Distance comes from one camera and an assumed cart height of 0.90 m, so a different cart
   gives a wrong distance.
 - After a lost-cart stop, the robot walks again by itself when the cart comes back into view.
